@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Threat Intelligence Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt"></i> Threat Intelligence System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="dashboard">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="scan">
+                            <i class="fas fa-search"></i> Scan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="threats">
+                            <i class="fas fa-exclamation-triangle"></i> Threats
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="graph">
+                            <i class="fas fa-project-diagram"></i> Graph
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="alerts">
+                            <i class="fas fa-bell"></i> Alerts <span class="badge bg-danger" id="alertCount">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid mt-4">
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section">
+            <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total IOCs</h5>
+                            <h2 id="stat-iocs">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-danger text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Phishing URLs</h5>
+                            <h2 id="stat-phishing">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Malicious IPs</h5>
+                            <h2 id="stat-ips">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Scans</h5>
+                            <h2 id="stat-scans">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Threats by Source</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="sourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Threats by Type</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Scans -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Recent Scans</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentScans" class="table-responsive"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Section -->
+        <div id="scan-section" class="content-section" style="display: none;">
+            <h2><i class="fas fa-search"></i> Phishing Detection Scanner</h2>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Scan URL</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="urlInput" class="form-label">Enter URL to scan</label>
+                                <input type="text" class="form-control" id="urlInput"
+                                       placeholder="https://example.com">
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="includeWhois">
+                                <label class="form-check-label" for="includeWhois">
+                                    Include WHOIS lookup (slower but more accurate)
+                                </label>
+                            </div>
+                            <button class="btn btn-primary" id="scanUrlBtn">
+                                <i class="fas fa-search"></i> Scan URL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Scan Email</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="emailSender" class="form-label">Sender Email</label>
+                                <input type="email" class="form-control" id="emailSender"
+                                       placeholder="sender@example.com">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailSubject" class="form-label">Subject</label>
+                                <input type="text" class="form-control" id="emailSubject"
+                                       placeholder="Email subject">
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailBody" class="form-label">Email Body</label>
+                                <textarea class="form-control" id="emailBody" rows="4"
+                                          placeholder="Email content..."></textarea>
+                            </div>
+                            <button class="btn btn-primary" id="scanEmailBtn">
+                                <i class="fas fa-envelope"></i> Scan Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Results -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card" id="scanResults" style="display: none;">
+                        <div class="card-header">
+                            <h5>Scan Results</h5>
+                        </div>
+                        <div class="card-body" id="scanResultsContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threats Section -->
+        <div id="threats-section" class="content-section" style="display: none;">
+            <h2><i class="fas fa-exclamation-triangle"></i> Threat Intelligence</h2>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Search IOC</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="iocSearch"
+                                   placeholder="Enter IP, domain, URL, or hash...">
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-select" id="iocType">
+                                <option value="">Auto-detect</option>
+                                <option value="ip">IP Address</option>
+                                <option value="domain">Domain</option>
+                                <option value="url">URL</option>
+                                <option value="hash">File Hash</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" id="searchIocBtn">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IOC Search Results -->
+            <div class="card" id="iocResults" style="display: none;">
+                <div class="card-header">
+                    <h5>Search Results</h5>
+                </div>
+                <div class="card-body" id="iocResultsContent"></div>
+            </div>
+
+            <!-- Recent Threats -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>Recent Threats</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recentThreats" class="table-responsive"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Section -->
+        <div id="graph-section" class="content-section" style="display: none;">
+            <h2><i class="fas fa-project-diagram"></i> Threat Correlation Graph</h2>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>IOC Relationship Visualization</h5>
+                </div>
+                <div class="card-body">
+                    <div id="graphVisualization" style="height: 600px; border: 1px solid #ddd;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div id="alerts-section" class="content-section" style="display: none;">
+            <h2><i class="fas fa-bell"></i> Security Alerts</h2>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>Recent Alerts</h5>
+                    <div>
+                        <select class="form-select form-select-sm" id="alertSeverityFilter">
+                            <option value="">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="alertsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="spinner-overlay" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
